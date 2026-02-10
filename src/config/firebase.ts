@@ -1,32 +1,19 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { initializeAuth } from 'firebase/auth';
-// @ts-ignore - getReactNativePersistence is available in firebase/auth
-import { getReactNativePersistence } from 'firebase/auth';
+import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
-import { getStorage } from 'firebase/storage';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import Constants from 'expo-constants';
-
-const extra = Constants.expoConfig?.extra ?? {};
 
 const firebaseConfig = {
-  apiKey: extra.firebaseApiKey,
-  authDomain: extra.firebaseAuthDomain,
-  databaseURL: extra.firebaseDatabaseUrl,
-  projectId: extra.firebaseProjectId,
-  storageBucket: extra.firebaseStorageBucket,
-  messagingSenderId: extra.firebaseMessagingSenderId,
-  appId: extra.firebaseAppId,
-  measurementId: extra.firebaseMeasurementId,
+  apiKey: 'AIzaSyBn0nbZ1XQsxkiD9Cefj_FTGNpK3VhTpMY',
+  authDomain: 'kyozoverse.firebaseapp.com',
+  projectId: 'kyozoverse',
+  storageBucket: 'kyozoverse.appspot.com',
+  messagingSenderId: '1061297794599',
+  appId: '1:1061297794599:web:23a0dd107dc36cff44a802',
+  measurementId: 'G-33S7RT90CJ',
 };
 
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-
-const auth = initializeAuth(app, {
-  persistence: getReactNativePersistence(AsyncStorage),
-});
-
+const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+const auth = getAuth(app);
 const db = getFirestore(app);
-const storage = getStorage(app);
 
-export { app, auth, db, storage };
+export { app, auth, db };

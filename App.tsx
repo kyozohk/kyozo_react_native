@@ -1,101 +1,54 @@
-import React, { useState, useCallback } from 'react';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import React from 'react';
 import { StatusBar } from 'expo-status-bar';
+import { ActivityIndicator, View, StyleSheet } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AuthProvider, useAuth } from './src/context/AuthContext';
-import { PetProvider, usePets } from './src/context/PetContext';
-import { NotificationProvider } from './src/context/NotificationContext';
-import SplashScreen from './src/screens/SplashScreen';
-import AuthScreen from './src/screens/AuthScreen';
-import VerifyScreen from './src/screens/VerifyScreen';
-import CompleteProfileScreen from './src/screens/CompleteProfileScreen';
-import MainTabNavigator from './src/navigation/MainTabNavigator';
-import { COLORS } from './src/config/theme';
+import { useAuth } from './src/hooks/useAuth';
+import LoginScreen from './src/screens/LoginScreen';
+import FeedScreen from './src/screens/FeedScreen';
 
 const Stack = createNativeStackNavigator();
 
 function AppNavigator() {
-  const { user, profile, loading, verificationState } = useAuth();
-  const { pets, petsChecked, petsLoading, refreshPets } = usePets();
+  const { user, loading } = useAuth();
 
-  if (loading || petsLoading) {
+  if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
+        <ActivityIndicator size="large" color="#93adae" />
       </View>
     );
   }
 
-  const hasPets = pets.length > 0;
-
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      {!user ? (
-        <>
-          {verificationState ? (
-            <Stack.Screen name="Verify" component={VerifyScreen} />
-          ) : (
-            <Stack.Screen name="Auth" component={AuthScreen} />
-          )}
-        </>
-      ) : profile && !profile.profileComplete ? (
-        <Stack.Screen name="CompleteProfile" component={CompleteProfileScreen} />
-      ) : !hasPets && petsChecked ? (
-        <Stack.Screen name="AddPet">
-          {() => (
-            <AddPetScreen
-              onPetAdded={async () => {
-                await refreshPets();
-              }}
-            />
-          )}
-        </Stack.Screen>
+      {user ? (
+        <Stack.Screen name="Feed" component={FeedScreen} />
       ) : (
-        <Stack.Screen name="Main" component={MainTabNavigator} />
+        <Stack.Screen
+          name="Login"
+          component={LoginScreen}
+          options={{ animationTypeForReplace: 'pop' }}
+        />
       )}
     </Stack.Navigator>
   );
 }
 
 export default function App() {
-  const [showSplash, setShowSplash] = useState(true);
-
-  const handleSplashFinish = useCallback(() => {
-    setShowSplash(false);
-  }, []);
-
-  if (showSplash) {
-    return (
-      <SafeAreaProvider>
-        <StatusBar style="dark" />
-        <SplashScreen onFinish={handleSplashFinish} />
-      </SafeAreaProvider>
-    );
-  }
-
   return (
-    <SafeAreaProvider>
-      <AuthProvider>
-        <PetProvider>
-          <NotificationProvider>
-            <NavigationContainer>
-              <StatusBar style="dark" />
-              <AppNavigator />
-            </NavigationContainer>
-          </NotificationProvider>
-        </PetProvider>
-      </AuthProvider>
-    </SafeAreaProvider>
+    <NavigationContainer>
+      <AppNavigator />
+      <StatusBar style="dark" />
+    </NavigationContainer>
   );
 }
 
 const styles = StyleSheet.create({
   loadingContainer: {
     flex: 1,
-    justifyContent: 'center',
+    backgroundColor: '#f5f1e8',
     alignItems: 'center',
-    backgroundColor: COLORS.white,
+    justifyContent: 'center',
   },
 });
